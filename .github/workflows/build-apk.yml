@@ -12,18 +12,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract build kit and original source archive
+      - name: Extract kit and source
         run: |
+          test -f lope-apk-github-kit.zip
           unzip -q lope-apk-github-kit.zip -d kit
-          cp kit/lope-apk-github-kit/source.zip source.zip
-          mkdir app
-          unzip -q source.zip -d app
-      - uses: actions/setup-node@v4
+          SOURCE_ARCHIVE="$(find kit -type f -name source.zip -print -quit)"
+          test -n "$SOURCE_ARCHIVE"
+          mkdir -p source
+          unzip -q "$SOURCE_ARCHIVE" -d source
+      - uses: actions/setup-java@v4
         with:
-          node-version: 22
-      - name: Build Next.js source
-        working-directory: app
-        run: npm install && npm run build
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
       - name: Generate Android WebView wrapper
         env:
           APP_URL: ${{ vars.APP_URL }}
@@ -51,7 +52,7 @@ jobs:
               targetSdk 35
               versionCode 1
               versionName '1.0'
-              buildConfigField 'String', 'APP_URL', '"' + appUrl + '"'
+              buildConfigField 'String', 'APP_URL', '"' + appUrl.replace('"', '\\"') + '"'
             }
           }
           GRADLE
@@ -85,15 +86,11 @@ jobs:
             }
           }
           JAVA
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-      - uses: android-actions/setup-android@v3
-      - name: Build debug APK
+      - name: Build APK
         working-directory: wrapper
         run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: lope-messenger-apk
           path: wrapper/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
