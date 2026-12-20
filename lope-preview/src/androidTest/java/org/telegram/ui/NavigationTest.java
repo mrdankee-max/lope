@@ -7,7 +7,7 @@ import android.widget.TextView;
 public class NavigationTest extends InstrumentationTestCase {
  private LopeActivity activity;
  private View find(View v, String s) {
-  if (s.contentEquals(v.getContentDescription())) return v;
+  if (s.equals(v.getContentDescription())) return v;
   if (v instanceof TextView && s.contentEquals(((TextView)v).getText())) return v;
   if (v instanceof ViewGroup) for(int i=0;i<((ViewGroup)v).getChildCount();i++) {View r=find(((ViewGroup)v).getChildAt(i),s);if(r!=null)return r;}
   return null;
