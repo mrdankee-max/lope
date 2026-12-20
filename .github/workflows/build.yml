@@ -1,77 +1,69 @@
-name: Build ClaudeVPN APK
+name: Build LOPE APK from zip
 
 on:
   workflow_dispatch:
   push:
-    branches: [main]
-    paths:
-      - '*.zip'
-      - 'app_src/**'
-      - '.github/workflows/build.yml'
+    paths: ["**.zip"]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Locate project sources
+      - name: Unzip the project
         run: |
-          if [ -d app_src ]; then
-            echo "Using app_src folder from repo"
-            echo "SRC=app_src" >> "$GITHUB_ENV"
-          else
-            ZIP=$(ls -1 *.zip | head -n 1)
-            echo "Using $ZIP"
-            mkdir project
-            unzip -q "$ZIP" -d project
-            SRC=$(dirname "$(find project -type d -name app_src | head -n 1)")/app_src
-            test -d "$SRC" || { echo "app_src not found"; exit 1; }
-            echo "SRC=$SRC" >> "$GITHUB_ENV"
-          fi
+          set -e
+          ZIP=$(ls -S ./*.zip 2>/dev/null | head -n1)
+          [ -n "$ZIP" ] || { echo "В репозитории нет .zip файла"; exit 1; }
+          mkdir src && unzip -q "$ZIP" -d src
+          CFG=$(find src -path '*/mobile/capacitor.config.json' -not -path '*/node_modules/*' | head -n1)
+          [ -n "$CFG" ] || { echo "В архиве нет папки mobile"; exit 1; }
+          MOBILE=$(dirname "$CFG")
+          echo "MOBILE=$MOBILE" >> "$GITHUB_ENV"
+          echo "ROOT=$(dirname "$MOBILE")" >> "$GITHUB_ENV"
 
-      - name: Set up Java
-        uses: actions/setup-java@v4
+      - name: Publish unpacked code to branch "app" (for Render)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          rm -rf pub && mkdir pub
+          cp -a "$ROOT"/. pub/
+          rm -rf pub/.github
+          cd pub
+          git init -q -b app
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add -A
+          git commit -qm "Unpacked from zip"
+          git push -f "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" app
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: 21
 
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-
-      - name: Create Android project
+      - name: Build debug APK
+        env:
+          LOPE_URL: ${{ vars.LOPE_URL }}
         run: |
-          flutter create --platforms=android --org com.zephyy --project-name claudevpn build_app
-          cp -R "$SRC"/. build_app/
+          set -e
+          cd "$MOBILE"
+          npm install --no-audit --no-fund
+          node sync.mjs
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
 
-      - name: Apply app icon and name
-        run: |
-          if [ -d "$SRC/android_res" ]; then cp -R "$SRC"/android_res/. build_app/android/app/src/main/res/; fi
-          sed -i 's/android:label="[^"]*"/android:label="ClaudeVPN"/' build_app/android/app/src/main/AndroidManifest.xml
-
-      - name: Set Android minimum SDK
-        working-directory: build_app
-        run: sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 24/' android/app/build.gradle.kts
-
-      - name: Get dependencies
-        working-directory: build_app
-        run: flutter pub get
-
-      - name: Build APK
-        working-directory: build_app
-        run: flutter build apk --release --target-platform android-arm64
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: ClaudeVPN-APK
-          path: build_app/build/app/outputs/flutter-apk/app-release.apk
-          if-no-files-found: error
-          retention-days: 14
+          name: LOPE-apk
+          path: src/**/mobile/android/app/build/outputs/apk/debug/app-debug.apk
