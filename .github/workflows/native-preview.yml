@@ -24,8 +24,10 @@ jobs:
         run: gradle -p lope-preview assembleDebug lintDebug --no-daemon
       - name: Verify APK signature and manifest
         run: |
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose lope-preview/build/outputs/apk/debug/lope-preview-debug.apk
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging lope-preview/build/outputs/apk/debug/lope-preview-debug.apk
+          for apk in lope-preview/build/outputs/apk/debug/*.apk; do
+            "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk"
+            "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: LOPE-native-APK
