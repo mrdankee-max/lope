@@ -36,3 +36,24 @@ jobs:
         with:
           name: LOPE-build-reports
           path: lope-preview/build/reports/
+      - name: Enable emulator acceleration
+        run: sudo chmod 666 /dev/kvm
+      - name: Android 13 emulator navigation test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: false
+          script: |
+            adb logcat -c
+            gradle -p lope-preview connectedDebugAndroidTest --no-daemon
+            adb logcat -d -b crash > lope-preview/build/reports/emulator-crash.txt
+            test ! -s lope-preview/build/reports/emulator-crash.txt
+            adb shell screencap -p /sdcard/lope.png
+            adb pull /sdcard/lope.png lope-preview/build/reports/lope-emulator.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: LOPE-emulator-results
+          path: lope-preview/build/reports/

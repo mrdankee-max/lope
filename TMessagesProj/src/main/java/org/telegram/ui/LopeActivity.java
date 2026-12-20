@@ -64,6 +64,14 @@ public class LopeActivity extends Activity {
             c.addView(text("Нет чатов, сетевого входа и разрешений на контакты",15,0xff888888));
             LinearLayout about = card(); about.addView(text("LOPE · Native preview",20,Color.WHITE));
             about.addView(text("На основе Telegram Android. Неофициальное приложение.",15,0xff888888));
+            String[] sections = {"Уведомления", "Данные и память", "Устройства", "Энергосбережение", "Язык", "Конфиденциальность", "Помощь"};
+            LinearLayout menu = card();
+            for (String section : sections) {
+                GlassButton item = new GlassButton(section, scroll);
+                item.setContentDescription(section);
+                item.setOnClickListener(v -> openSection(section));
+                menu.addView(item, new LinearLayout.LayoutParams(-1, dp(58)));
+            }
         } else {
             TextView avatar = text("L",56,0xff6db8ff); avatar.setGravity(Gravity.CENTER); page.addView(avatar);
             String name = getPreferences(0).getString("name","Мой профиль");
@@ -100,6 +108,34 @@ public class LopeActivity extends Activity {
         }
     }
     /** Capture only the backdrop, never text or the glass itself. Shader unavailable below API 33. */
+    private void openSection(String section) {
+        show(2);
+        page.removeAllViews();
+        TextView heading = text(section, 24, Color.WHITE); page.addView(heading);
+        TextView back = text("Назад", 18, 0xff6db8ff); back.setContentDescription("Назад");
+        back.setOnClickListener(v -> show(2)); page.addView(back);
+        LinearLayout c = card();
+        if (section.equals("Энергосбережение")) {
+            Switch reduce = new Switch(this); reduce.setText("Уменьшить движение"); reduce.setTextColor(Color.WHITE);
+            reduce.setChecked(getPreferences(0).getBoolean("reduce_motion", false));
+            reduce.setOnCheckedChangeListener((button, checked) -> getPreferences(0).edit().putBoolean("reduce_motion", checked).apply());
+            c.addView(reduce);
+        } else if (section.equals("Язык")) {
+            c.addView(text("Русский", 21, Color.WHITE));
+            c.addView(text("Другие языки пока не перенесены", 16, 0xff888888));
+        } else if (section.equals("Данные и память")) {
+            c.addView(text("Медиафайлы не загружались", 21, Color.WHITE));
+            c.addView(text("Сетевое использование отсутствует", 16, 0xff888888));
+        } else if (section.equals("Помощь")) {
+            c.addView(text("LOPE — неофициальный нативный форк", 21, Color.WHITE));
+            c.addView(text("Исходники Telegram сохранены под GPL-2.0. Это автономная версия без переписки.", 16, 0xff888888));
+        } else {
+            c.addView(text("Нужен подключённый аккаунт", 21, Color.WHITE));
+            c.addView(text("Этот серверный раздел пока недоступен. Настройки Telegram не изменяются.", 16, 0xff888888));
+        }
+    }
+    @Override public void onBackPressed() { show(2); }
+
     private class GlassButton extends TextView {
         private final View source;
         private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
