@@ -13,8 +13,13 @@ public class NavigationTest extends InstrumentationTestCase {
   return null;
  }
  private void click(String s) throws Exception {
-  getInstrumentation().runOnMainSync(() -> {View v=find(activity.getWindow().getDecorView(),s);assertNotNull(s,v);v.performClick();});
+  getInstrumentation().runOnMainSync(() -> {View v=findClickable(activity.getWindow().getDecorView(),s);assertNotNull(s,v);assertTrue(v.performClick());});
   getInstrumentation().waitForIdleSync();
+ }
+ private View findClickable(View v,String s) {
+  if(v.isClickable() && (s.equals(v.getContentDescription()) || (v instanceof TextView && s.contentEquals(((TextView)v).getText())))) return v;
+  if(v instanceof ViewGroup) for(int i=0;i<((ViewGroup)v).getChildCount();i++) {View r=findClickable(((ViewGroup)v).getChildAt(i),s);if(r!=null)return r;}
+  return null;
  }
  public void testNavigation() throws Exception {
   Intent i=new Intent(getInstrumentation().getTargetContext(),LopeActivity.class);i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
