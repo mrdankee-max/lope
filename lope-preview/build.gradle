@@ -1,0 +1,13 @@
+plugins { id 'com.android.application' version '8.7.3' }
+android {
+ namespace 'org.telegram.messenger'
+ compileSdk 35
+ defaultConfig { applicationId 'app.lope.nativepreview'; minSdk 26; targetSdk 35; versionCode 1; versionName '0.1-native' }
+ compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+ sourceSets.main {
+  java.srcDirs = ['src/main/java']
+  java.includes = ['org/telegram/ui/LopeActivity.java', 'org/telegram/ui/Components/blur3/LiquidGlassEffect.java', 'org/telegram/messenger/AndroidUtilities.java', 'org/telegram/messenger/PreviewApplication.java']
+  res.srcDirs = ['src/main/res']
+ }
+}
+dependencies { implementation 'androidx.annotation:annotation:1.9.1' }
