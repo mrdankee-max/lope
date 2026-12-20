@@ -34,7 +34,7 @@ public class LopeActivity extends Activity {
         t.setPadding(dp(20),dp(14),dp(20),dp(14)); return t;
     }
     private LinearLayout card() {
-        LinearLayout c = new LinearLayout(this); c.setOrientation(1);
+        LinearLayout c = new LinearLayout(this); c.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable bg = new GradientDrawable(); bg.setColor(0xff191919); bg.setCornerRadius(dp(24));
         c.setBackground(bg); LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1,-2);
         p.setMargins(dp(14),dp(8),dp(14),dp(8)); page.addView(c,p); return c;
@@ -42,7 +42,7 @@ public class LopeActivity extends Activity {
     private void show(int selected) {
         tab = selected; root.removeAllViews();
         ScrollView scroll = new ScrollView(this); scroll.setFillViewport(true);
-        page = new LinearLayout(this); page.setOrientation(1); page.setPadding(0,0,0,dp(112));
+        page = new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL); page.setPadding(0,0,0,dp(112));
         scroll.addView(page); root.addView(scroll,new FrameLayout.LayoutParams(-1,-1));
         TextView title = text(selected == 0 ? "LOPE" : titles[selected],24,Color.WHITE);
         title.setGravity(Gravity.CENTER); page.addView(title);
