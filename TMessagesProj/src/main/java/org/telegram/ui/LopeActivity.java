@@ -141,6 +141,7 @@ public class LopeActivity extends Activity {
         private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RenderNode node;
         private final LiquidGlassEffect effect;
+        private Bitmap backdropBitmap;
         GlassButton(String label,View backdrop) {
             super(LopeActivity.this); source=backdrop; setText(label);setGravity(Gravity.CENTER);
             setTextSize(17);setTextColor(Color.WHITE);setClickable(true);setFocusable(true);
@@ -155,10 +156,18 @@ public class LopeActivity extends Activity {
             c.save();c.clipPath(clip);
             if(Build.VERSION.SDK_INT>=33 && c.isHardwareAccelerated() && effect!=null) {
                 int[] here=new int[2],there=new int[2];getLocationInWindow(here);source.getLocationInWindow(there);
-                node.setPosition(0,0,w,h);Canvas capture=node.beginRecording(w,h);
+                if (backdropBitmap == null || backdropBitmap.getWidth()!=w || backdropBitmap.getHeight()!=h) {
+                    if (backdropBitmap != null) backdropBitmap.recycle();
+                    backdropBitmap = Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+                }
+                backdropBitmap.eraseColor(Color.BLACK);
+                Canvas capture = new Canvas(backdropBitmap);
                 capture.translate(there[0]-here[0],there[1]-here[1]);
                 capturingBackdrop = true;
-                try { source.draw(capture); } finally { capturingBackdrop = false; node.endRecording(); }
+                try { source.draw(capture); } finally { capturingBackdrop = false; }
+                node.setPosition(0,0,w,h);
+                Canvas recording = node.beginRecording(w,h);
+                try { recording.drawBitmap(backdropBitmap,0,0,null); } finally { node.endRecording(); }
                 effect.update(w,h,0,0,radius,radius,radius,radius,dp(8),1.7f,1.4f,0x30202028,0,0,1);
                 c.drawRenderNode(node);
             }
