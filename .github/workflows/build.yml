@@ -51,7 +51,7 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Build debug APK
+      - name: Build APKs (regular + dev)
         env:
           LOPE_URL: ${{ vars.LOPE_URL }}
         run: |
@@ -61,9 +61,14 @@ jobs:
           node sync.mjs
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleRegularDebug assembleDevDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
           name: LOPE-apk
-          path: src/**/mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          path: src/**/mobile/android/app/build/outputs/apk/regular/debug/*.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LOPE-dev-apk
+          path: src/**/mobile/android/app/build/outputs/apk/dev/debug/*.apk
