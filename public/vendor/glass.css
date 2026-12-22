@@ -1,0 +1,45 @@
+/* Liquid Glass kit: цвета, dock-панель, стеклянные кнопки, переключатель, ползунок.
+   Эффект рисует liquid-glass.min.js по атрибуту data-glass, здесь только внешний вид. */
+:root {
+  --accent: #2aabee; --accent-ink: #fff; --accent-text: #1a93dd;
+  --bg: #eef0f3; --surface: #ffffff; --text: #14171c; --text-2: #5a6270; --text-3: #7d8591;
+  --shadow: 0 8px 24px rgba(20, 23, 28, .12);
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --accent-text: #5bc2f5; --bg: #000; --surface: #191919; --text: #fff; --text-2: #a1a8b3; --text-3: #777;
+  --shadow: 0 8px 24px rgba(0, 0, 0, .4); color-scheme: dark;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+/* Dock-панель: <nav class="dock" data-glass="tabs"> с кнопками .dock-item */
+.dock {
+  position: fixed; left: 0; right: 0; bottom: 10px; z-index: 20; margin-inline: auto;
+  width: min(calc(100% - 40px), 310px); display: flex; padding: 4px; border-radius: 36px;
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  --glass-accent: var(--accent); --glass-blur: 3;
+}
+.dock-item {
+  flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4px; height: 48px; border-radius: 32px; font: 500 10.5px var(--font); color: var(--text-2);
+  background: none; border: 0; cursor: pointer;
+}
+.dock-item[aria-current="page"] { color: var(--accent-text); }
+.dock-item svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.dock-item .dot {
+  position: absolute; top: 4px; right: calc(50% - 22px); min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px;
+  font-size: 11px; line-height: 16px; color: var(--accent-ink); background: var(--accent); font-variant-numeric: tabular-nums;
+}
+
+/* Круглые стеклянные кнопки: <button class="gbtn" data-glass="button"> */
+.gbtn {
+  width: 40px; height: 40px; border-radius: 50%; display: inline-grid; place-items: center; border: 0; cursor: pointer;
+  color: var(--text); background: color-mix(in srgb, var(--surface) 55%, transparent);
+}
+.gbtn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.gbtn.accent { width: 48px; height: 48px; background: var(--accent); color: var(--accent-ink); }
+
+/* Переключатель и ползунок */
+.glass-switch { display: inline-block; flex: none; width: 56px; height: 32px; border-radius: 16px; --glass-accent: var(--accent); }
+.glass-slider { display: block; width: 100%; height: 32px; border-radius: 16px; --glass-accent: var(--accent); }

@@ -1,0 +1,7 @@
+{
+  "appId": "com.lope.messenger",
+  "appName": "LOPE",
+  "webDir": "www",
+  "backgroundColor": "#0d0f12",
+  "android": { "allowMixedContent": false }
+}
