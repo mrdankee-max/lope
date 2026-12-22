@@ -1,4 +1,4 @@
-name: Build LOPE APK from zip
+name: Build LOPE APK from updated app branch
 
 on:
   workflow_dispatch:
@@ -13,20 +13,38 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
-      - name: Unzip the project
+      - name: Pack current UI from branch app and replace repository ZIP
+        env:
+          TOKEN: ${{ github.token }}
         run: |
           set -e
-          ZIP=$(ls -S ./*.zip 2>/dev/null | head -n1)
-          [ -n "$ZIP" ] || { echo "В репозитории нет .zip файла"; exit 1; }
-          mkdir src && unzip -q "$ZIP" -d src
+          rm -rf packaged
+          git clone --depth 1 --branch app "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" packaged
+          rm -rf packaged/.git packaged/.github packaged/node_modules packaged/mobile/node_modules
+          cd packaged
+          zip -qr ../lope-repo-updated.zip .
+          cd ..
+          git add lope-repo-updated.zip
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git commit -m "Replace LOPE ZIP with updated app branch" || echo "ZIP already current"
+          git push origin main
+
+      - name: Unzip updated project
+        run: |
+          set -e
+          mkdir src
+          unzip -q lope-repo-updated.zip -d src
           CFG=$(find src -path '*/mobile/capacitor.config.json' -not -path '*/node_modules/*' | head -n1)
           [ -n "$CFG" ] || { echo "В архиве нет папки mobile"; exit 1; }
           MOBILE=$(dirname "$CFG")
           echo "MOBILE=$MOBILE" >> "$GITHUB_ENV"
           echo "ROOT=$(dirname "$MOBILE")" >> "$GITHUB_ENV"
 
-      - name: Publish unpacked code to branch "app" (for Render)
+      - name: Publish unpacked code to branch app (for Render)
         env:
           TOKEN: ${{ github.token }}
         run: |
@@ -39,7 +57,7 @@ jobs:
           git config user.name github-actions
           git config user.email actions@github.com
           git add -A
-          git commit -qm "Unpacked from zip"
+          git commit -qm "Publish updated source from ZIP"
           git push -f "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" app
 
       - uses: actions/setup-node@v4
